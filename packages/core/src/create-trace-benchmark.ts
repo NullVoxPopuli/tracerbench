@@ -20,11 +20,6 @@ const defaultCategories = [
   'performancetimeline'
 ];
 
-const captureAllDevtoolsTimelineCategories = [
-  'devtools.timeline*',
-  disabledByDefault('devtools.timeline*')
-];
-
 const captureDevtoolsTimelineCategories = [
   'blink.console',
   disabledByDefault('devtools.timeline'),
@@ -41,10 +36,6 @@ const captureCpuProfileCategories = [
   disabledByDefault('v8.cpu_profiler'),
   disabledByDefault('v8.runtime_stats_sampling')
 ];
-
-const captureCpuProfilesHiresCategory = disabledByDefault(
-  'v8.cpu_profiler.hires'
-);
 
 const captureFilmStripCategory = disabledByDefault('devtools.screenshot');
 const capturePaintProfileCategories = [
@@ -105,43 +96,30 @@ export default function createTraceBenchmark<TSample>(
 }
 
 function getCategories(
-  isTrial: boolean,
+  _isTrial: boolean,
   options: Partial<TraceOptions>
 ): string[] {
-  const categories = ['-*', ...defaultCategories];
-  if (isTrial) {
-    categories.push(
-      ...captureAllDevtoolsTimelineCategories,
-      ...captureCpuProfileCategories,
-      captureCpuProfilesHiresCategory,
-      captureFilmStripCategory,
-      ...capturePaintProfileCategories
-    );
-    if (options.additionalTrialCategories) {
-      categories.push(...options.additionalTrialCategories);
-    }
-  } else {
-    // include the basic disabled by default devtools categories
-    if (options.captureDevtoolsTimeline) {
-      categories.push(...captureDevtoolsTimelineCategories);
-    }
-    if (options.captureV8RuntimeStats) {
-      // this breaks devtools display of CPU profile in dev tools
-      categories.push(...captureV8RuntimeStatsCategories);
-    }
-    if (options.captureCpuProfile) {
-      // includes runtime samples
-      categories.push(...captureCpuProfileCategories);
-    }
-    if (options.captureFilmStrip) {
-      categories.push(captureFilmStripCategory);
-    }
-    if (options.capturePaintProfile) {
-      categories.push(...capturePaintProfileCategories);
-    }
-    if (options.additionalCategories) {
-      categories.push(...options.additionalCategories);
-    }
+  const categories = [...defaultCategories];
+  // include the basic disabled by default devtools categories
+  if (options.captureDevtoolsTimeline) {
+    categories.push(...captureDevtoolsTimelineCategories);
+  }
+  if (options.captureV8RuntimeStats) {
+    // this breaks devtools display of CPU profile in dev tools
+    categories.push(...captureV8RuntimeStatsCategories);
+  }
+  if (options.captureCpuProfile) {
+    // includes runtime samples
+    categories.push(...captureCpuProfileCategories);
+  }
+  if (options.captureFilmStrip) {
+    categories.push(captureFilmStripCategory);
+  }
+  if (options.capturePaintProfile) {
+    categories.push(...capturePaintProfileCategories);
+  }
+  if (options.additionalCategories) {
+    categories.push(...options.additionalCategories);
   }
   return categories;
 }
